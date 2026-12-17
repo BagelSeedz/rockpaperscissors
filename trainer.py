@@ -22,6 +22,32 @@ options = HandLandmarkerOptions(
     num_hands=1,
 )
 
+def draw_hand_skeleton(rgb_frame, result):
+    frame = rgb_frame.copy()
+    height, width = frame.shape[:2]
+
+    connections = mp.tasks.vision.HandLandmarksConnections.HAND_CONNECTIONS
+
+    for hand in result.hand_landmarks:
+        # Convert normalized landmarks to pixel coordinates
+        points = [
+            (int(lm.x * width), int(lm.y * height))
+            for lm in hand
+        ]
+
+        # Draw connections between joints
+        for connection in connections:
+            start = points[connection.start]
+            end = points[connection.end]
+
+            cv2.line(frame, start, end, (0, 255, 0), 2)
+
+        # Draw joints
+        for point in points:
+            cv2.circle(frame, point, 4, (255, 0, 0), -1)
+
+    return frame
+
 def main():
     cap = cv2.VideoCapture(0)
 
@@ -44,8 +70,11 @@ def main():
                 classification = classifier.classify(landmarks)
                 print(classification)
 
+                rgb_frame = draw_hand_skeleton(rgb_frame, result)
+                # RGB -> BGR
+                brg_frame = cv2.cvtColor(rgb_frame, cv2.COLOR_RGB2BGR)
                 cv2.putText(brg_frame, classification, (30, 50), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
-            
+
             cv2.imshow("Rock Paper Scissors", brg_frame)
 
             # Press 'q' to quit
