@@ -1,4 +1,5 @@
 import hand_tracker
+import motion_tracker
 import cv2
 import random
 import asyncio
@@ -48,12 +49,12 @@ def decide(player_choice, computer_choice):
 
 class RockPaperScissors:
     def __init__(self):
+        self.motion_tracker = motion_tracker.MotionTracker()
         self.classification = None
         self.image = images['WIN']
         self.playing = False
 
     async def game_loop(self):
-        print("playing game")
         while self.playing:
             await asyncio.sleep(INTERMISSION_TIME)
 
@@ -102,6 +103,18 @@ class RockPaperScissors:
                     self.classification, result = classification_result
                     cv2.putText(frame, self.classification, (30, 50), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
                     frame = hand_tracker.draw_hand_skeleton(frame, result)
+
+                    cv2.putText(frame, f"BEATS: {self.motion_tracker.beats}", (30, 90), cv2.FONT_HERSHEY_SIMPLEX, 1, (255, 255, 0), 2)
+                    motion_event = self.motion_tracker.update(result.hand_landmarks[0], self.classification)
+                    if motion_event == "BEAT_1":
+                        print("Rock!")
+                    elif motion_event == "BEAT_2":
+                        print("Paper!")
+                    elif motion_event == "BEAT_3":
+                        print("Scissors!")
+                    elif motion_event == "THROW":
+                        print("Shoot!")
+                        self.motion_tracker.reset()
                 else:
                     self.classification = None
         
