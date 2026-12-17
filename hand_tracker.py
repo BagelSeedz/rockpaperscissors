@@ -41,12 +41,10 @@ def start():
 
             if result.hand_landmarks:
                 landmarks = result.hand_landmarks[0]
-                print(landmarks[8])
+                classification = classifier.classify(landmarks)
+                print(classification)
 
-                # Your classifier will go here
-
-            # rgb_frame = result.numpy_view()
-            # result_frame = cv2.cvtColor(rgb_frame, cv2.COLOR_RGB2BGR)
+                cv2.putText(brg_frame, classification, (30, 50), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
             
             cv2.imshow("Rock Paper Scissors", brg_frame)
 
