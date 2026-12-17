@@ -60,7 +60,7 @@ class MotionTracker:
             self.reference_y = smoothed_y
 
         # Reset incomplete gesture after inactivity
-        if time.monotonic() - self.last_movement > 2:
+        if time.monotonic() - self.last_movement > 3:
             self.reset()
             self.previous_y = smoothed_y
             self.reference_y = smoothed_y
